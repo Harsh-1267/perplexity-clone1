@@ -1,155 +1,103 @@
 import { useState } from "react";
-
-import Navbar from "./components/Navbar";
+import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import SearchBox from "./components/SearchBox";
-import Answer from "./components/Answer";
-import SourceCard from "./components/SourceCard";
-
+import FocusModes from "./components/FocusModes";
+import ChatMessage from "./components/ChatMessage";
+import Sources from "./components/Sources";
+import Suggestions from "./components/Suggestions";
 import "./App.css";
 
 function App() {
-
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [focusMode, setFocusMode] = useState("web");
   const [query, setQuery] = useState("");
-
-  const [loading, setLoading] = useState(false);
-
-  const [answer, setAnswer] = useState("");
-
-  const [sources, setSources] = useState([]);
+  const [messages, setMessages] = useState([]);
 
   const handleSearch = () => {
-
     if (!query.trim()) return;
 
-    setLoading(true);
+    const userMessage = {
+      role: "user",
+      content: query,
+    };
 
-    // Temporary frontend data
-    setTimeout(() => {
+    const assistantMessage = {
+      role: "assistant",
+      content:
+        "This is a demo response. Your LangChain backend will be connected here next.",
+    };
 
-      setAnswer(
-        `## What is the MERN Stack?
+    setMessages((prev) => [
+      ...prev,
+      userMessage,
+      assistantMessage,
+    ]);
 
-The **MERN stack** is a popular JavaScript-based technology stack used for building modern web applications.
-
-It consists of:
-
-- **MongoDB** — Database
-- **Express.js** — Backend framework
-- **React** — Frontend library
-- **Node.js** — Runtime environment
-
-These technologies allow developers to build full-stack applications using JavaScript.
-`
-      );
-
-      setSources([
-        {
-          id: 1,
-          title: "MongoDB",
-          description: "Official MongoDB documentation",
-          url: "https://www.mongodb.com"
-        },
-        {
-          id: 2,
-          title: "React",
-          description: "Official React documentation",
-          url: "https://react.dev"
-        },
-        {
-          id: 3,
-          title: "Node.js",
-          description: "Official Node.js website",
-          url: "https://nodejs.org"
-        }
-      ]);
-
-      setLoading(false);
-
-    }, 1500);
+    setQuery("");
   };
 
   return (
     <div className="app">
-
-      <Navbar setSidebarOpen={setSidebarOpen} />
-
-      <Sidebar
+      <Header
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
       />
 
-      <main className="main">
+      <div className="app-body">
+        {sidebarOpen && <Sidebar />}
 
-        {!answer && !loading ? (
+        <main className="main-content">
+          {messages.length === 0 ? (
+            <div className="welcome-section">
+              <div className="welcome-content">
+                <h1>What do you want to know?</h1>
 
-          <section className="hero">
+                <p>
+                  Search the web, explore research, or ask anything.
+                </p>
 
-            <h1>
-              Ask anything.
-            </h1>
+                <SearchBox
+                  query={query}
+                  setQuery={setQuery}
+                  handleSearch={handleSearch}
+                />
 
-            <p>
-              Search the web and get AI-powered answers.
-            </p>
-
-            <SearchBox
-              query={query}
-              setQuery={setQuery}
-              handleSearch={handleSearch}
-            />
-
-          </section>
-
-        ) : (
-
-          <section className="results">
-
-            <div className="question">
-              <span>You</span>
-              <h1>{query}</h1>
-            </div>
-
-            <Answer
-              answer={answer}
-              loading={loading}
-            />
-
-            {!loading && sources.length > 0 && (
-
-              <div className="sources">
-
-                <h2>Sources</h2>
-
-                <div className="source-grid">
-
-                  {sources.map((source) => (
-                    <SourceCard
-                      key={source.id}
-                      source={source}
-                    />
-                  ))}
-
-                </div>
-
+                <FocusModes
+                  focusMode={focusMode}
+                  setFocusMode={setFocusMode}
+                />
               </div>
+            </div>
+          ) : (
+            <div className="chat-container">
+              {messages.map((message, index) => (
+                <ChatMessage
+                  key={index}
+                  message={message}
+                />
+              ))}
 
-            )}
+              <Sources />
 
-            <SearchBox
-              query={query}
-              setQuery={setQuery}
-              handleSearch={handleSearch}
-            />
+              <Suggestions />
 
-          </section>
+              <div className="bottom-search">
+                <SearchBox
+                  query={query}
+                  setQuery={setQuery}
+                  handleSearch={handleSearch}
+                />
 
-        )}
-
-      </main>
-
+                <FocusModes
+                  focusMode={focusMode}
+                  setFocusMode={setFocusMode}
+                />
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
